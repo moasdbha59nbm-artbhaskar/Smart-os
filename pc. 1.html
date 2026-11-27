@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart AI Computer OS — Final Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Inter', sans-serif; }
+        html, body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; background: #0f172a; touch-action: manipulation; }
+
+        /* Windows 11 Bloom Wallpaper & Themes */
+        .wp-bloom {
+            background: radial-gradient(ellipse at 52% 46%, rgba(191,219,254,.92) 0%, rgba(96,165,250,.72) 24%, rgba(37,99,235,.86) 52%, rgba(29,78,216,.95) 78%, #1e3a8a 100%);
+        }
+        .wp-aurora {
+            background: radial-gradient(circle at 80% 20%, rgba(244,63,94,.45), transparent 45%), radial-gradient(circle at 20% 80%, rgba(245,158,11,.4), transparent 50%), linear-gradient(135deg, #180c2e, #4c1d95 50%, #0f172a);
+        }
+        .wp-emerald {
+            background: radial-gradient(circle at 70% 30%, rgba(16,185,129,.4), transparent 50%), linear-gradient(135deg, #041e1c, #064e3b 55%, #090d16);
+        }
+        .wp-midnight {
+            background: radial-gradient(circle at 50% 30%, rgba(148,163,184,.16), transparent 60%), linear-gradient(135deg, #020617, #0f172a 55%, #1e293b);
+        }
+
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .win-box {
+            background: rgba(15, 23, 42, 0.98);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 22px 45px -12px rgba(0, 0, 0, 0.75);
+            pointer-events: auto;
+            animation: popIn .18s ease-out;
+        }
+        body.light-theme .glass-dark, body.light-theme .win-box {
+            background: rgba(248, 250, 252, 0.94);
+            color: #0f172a;
+            border-color: rgba(15, 23, 42, 0.15);
+        }
+        body.light-theme .win-body-bg { background: rgba(241, 245, 249, 0.9); color: #0f172a; }
+        body.light-theme .text-slate-100, body.light-theme .text-slate-200 { color: #0f172a !important; }
+        body.light-theme .text-slate-300, body.light-theme .text-slate-400 { color: #475569 !important; }
+        body.light-theme .bg-white\/5, body.light-theme .bg-white\/10 { background: rgba(15, 23, 42, 0.06) !important; }
+        body.light-theme input, body.light-theme textarea { background: #ffffff !important; color: #0f172a !important; border-color: rgba(15,23,42,.2) !important; }
+        body.a11y-large { font-size: 112%; }
+
+        /* Strict Non-Blocking Overlay Layers */
+        #virtual-cursor {
+            position: fixed; top: 0; left: 0; width: 22px; height: 22px;
+            pointer-events: none !important; z-index: 99999;
+            transform: translate3d(-100px, -100px, 0); will-change: transform;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,.55));
+        }
+        .click-ripple {
+            position: fixed; border-radius: 50%; border: 2px solid rgba(56,189,248,.9);
+            background: rgba(56,189,248,.22); pointer-events: none !important; z-index: 99998;
+            width: 40px; height: 40px; transform: translate(-50%,-50%) scale(.4); animation: ripple .4s ease-out forwards;
+        }
+        @keyframes ripple { to { opacity: 0; transform: translate(-50%,-50%) scale(1.35); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(.95) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .desktop-icon { touch-action: none; user-select: none; transition: background .15s, transform .1s; }
+        .desktop-icon:hover { background: rgba(255,255,255,.14); }
+        .desktop-icon:active { transform: scale(.95); }
+        .win-header, .win-slide-btn, .resize-handle { touch-action: none; }
+        .resize-handle { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; cursor: nwse-resize; z-index: 30; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.35); border-radius: 999px; }
+        html, body { height: 100dvh; width: 100%; }
+        #desktop-area { height: calc(100dvh - 52px) !important; }
+        body { user-select: none; -webkit-user-select: none; }
+        input, textarea, pre { user-select: text; -webkit-user-select: text; }
+        body.dragging iframe, body.dragging video { pointer-events: none; }
+        html.vc-on, html.vc-on * { cursor: none !important; }
+        @media (hover: hover) and (pointer: fine) { .win-slide-btn { display: none; } }
+        body.light-theme .win-header .text-slate-300 { color: #cbd5e1 !important; }
+        body.light-theme .win-body-bg .text-white:not([class*="bg-"]) { color: #0f172a !important; }
+        i[class*="fa-"] { font-style: normal; display: inline-block; line-height: 1; font-family: "Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+        i.fa-bluetooth-b::before { content: "ᛒ"; }
+        i.fa-chrome::before { content: "🌐"; }
+        i.fa-file-lines::before { content: "📄"; }
+        i.fa-file-zipper::before { content: "🗜️"; }
+        i.fa-square::before { content: "▢"; }
+        i.fa-arrow-down::before { content: "⬇️"; }
+        i.fa-arrow-left::before { content: "⬅️"; }
+        i.fa-arrow-pointer::before { content: "🖱️"; }
+        i.fa-arrow-right::before { content: "➡️"; }
+        i.fa-arrow-up::before { content: "⬆️"; }
+        i.fa-arrows-up-down-left-right::before { content: "✥"; }
+        i.fa-battery-three-quarters::before { content: "🔋"; }
+        i.fa-calculator::before { content: "🧮"; }
+        i.fa-calendar-days::before { content: "📅"; }
+        i.fa-camera::before { content: "📷"; }
+        i.fa-camera-rotate::before { content: "🔄"; }
+        i.fa-caret-right::before { content: "◢"; }
+        i.fa-circle-half-stroke::before { content: "◐"; }
+        i.fa-circle-info::before { content: "ℹ️"; }
+        i.fa-cloud-sun::before { content: "⛅"; }
+        i.fa-desktop::before { content: "🖥️"; }
+        i.fa-expand::before { content: "⛶"; }
+        i.fa-folder::before { content: "📁"; }
+        i.fa-folder-open::before { content: "📂"; }
+        i.fa-gamepad::before { content: "🎮"; }
+        i.fa-gear::before { content: "⚙️"; }
+        i.fa-globe::before { content: "🌍"; }
+        i.fa-hard-drive::before { content: "💽"; }
+        i.fa-images::before { content: "🖼️"; }
+        i.fa-magnifying-glass::before { content: "🔍"; }
+        i.fa-microphone::before { content: "🎤"; }
+        i.fa-minus::before { content: "—"; }
+        i.fa-play::before { content: "▶️"; }
+        i.fa-rotate-right::before { content: "↻"; }
+        i.fa-share-nodes::before { content: "🔗"; }
+        i.fa-sliders::before { content: "🎚️"; }
+        i.fa-stopwatch::before { content: "⏱️"; }
+        i.fa-sun::before { content: "☀️"; }
+        i.fa-trash::before { content: "🗑️"; }
+        i.fa-universal-access::before { content: "♿"; }
+        i.fa-user-gear::before { content: "👤"; }
+        i.fa-volume-high::before { content: "🔊"; }
+        i.fa-wand-magic-sparkles::before { content: "✨"; }
+        i.fa-wifi::before { content: "📶"; }
+        i.fa-xmark::before { content: "✕"; }
+        .desktop-icon { -webkit-touch-callout: none; }
+    </style>
+</head>
+<body class="wp-bloom text-slate-100 relative overflow-hidden">
+
+    <!-- Smooth Non-Blocking Virtual Cursor -->
+    <div id="virtual-cursor" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 2L20 11.5L12.5 13.8L9.2 21L4 2Z" fill="white" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div id="bri-ov" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:99990"></div>
+
+    <!-- Context Menu -->
+    <div id="ctx-menu" class="fixed z-[9500] w-52 glass-dark rounded-xl p-1.5 shadow-2xl hidden text-xs"></div>
+
+    <!-- Desktop Workspace -->
+    <main id="desktop-area" class="relative w-full h-[calc(100vh-52px)] overflow-hidden">
+        <!-- Movable Desktop Icons Layer -->
+        <div id="desktop-icons" class="relative w-full h-full z-10 pointer-events-none"></div>
+
+        <!-- Live Date & Time Desktop Widget -->
+        <div onclick="openApp('calendar')" class="hidden sm:flex flex-col items-end fixed top-4 right-5 z-10 glass-dark px-4 py-3 rounded-2xl cursor-pointer hover:bg-white/10 transition shadow-xl">
+            <span id="w-day" class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Thursday</span>
+            <span id="w-time" class="text-2xl font-extrabold tracking-tight my-0.5">09:13:00 PM</span>
+            <span id="w-date" class="text-xs text-slate-300">26 November 2026</span>
+        </div>
+
+        <!-- Windows Layer (Container is pointer-events: none so desktop taps always work) -->
+        <div id="windows-container" class="absolute inset-0 pointer-events-none z-20"></div>
+
+        <!-- Floating AI Assistant Button -->
+        <button type="button" onclick="openApp('ai')" title="Personal AI Assistant"
+            class="fixed bottom-16 right-4 z-[8400] w-12 h-12 rounded-full bg-gradient-to-tr from-sky-500 via-indigo-500 to-fuchsia-500 text-white shadow-2xl border border-white/25 flex items-center justify-center hover:scale-105 active:scale-95 transition">
+            <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
+        </button>
+
+        <!-- Toast Notification -->
+        <div id="os-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[9600] glass-dark px-4 py-2.5 rounded-full shadow-2xl border border-sky-400/40 flex items-center gap-2 pointer-events-none opacity-0 transition-opacity duration-200 text-xs font-semibold">
+            <i class="fa-solid fa-circle-info text-sky-400"></i>
+            <span id="os-toast-msg">Ready</span>
+        </div>
+    </main>
+
+    <!-- Start Menu & Searchable All Apps Drawer -->
+    <div id="start-menu" class="fixed bottom-[60px] left-1/2 -translate-x-1/2 w-[94vw] max-w-[540px] glass-dark rounded-2xl p-4 shadow-2xl z-[8000] hidden">
+        <div class="relative mb-3">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="start-search" type="text" placeholder="Search all apps, browser, camera, games..." oninput="renderDesktopAndMenus(this.value)"
+                class="w-full bg-slate-900/90 text-white placeholder-slate-400 text-xs rounded-full pl-9 pr-4 py-2.5 border border-white/15 focus:outline-none focus:border-sky-400">
+        </div>
+        <div class="flex items-center justify-between mb-2.5 px-1 text-xs">
+            <span class="font-bold uppercase tracking-wider text-sky-400 text-[11px]">All Apps Drawer (Pin/Unpin to Desktop)</span>
+            <button type="button" onclick="resetDesktopLayout()" class="text-[11px] text-amber-300 hover:underline">Reset Desktop Icons</button>
+        </div>
+        <div id="start-apps-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[245px] overflow-y-auto p-1 mb-3"></div>
+        <div class="pt-2.5 border-t border-white/10 flex items-center justify-between">
+            <div onclick="toggleStartMenu(false); openApp('settings')" class="flex items-center gap-2.5 cursor-pointer hover:bg-white/10 p-1.5 rounded-xl transition">
+                <div id="start-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center font-bold text-xs text-white overflow-hidden border border-white/25">PC</div>
+                <div>
+                    <p id="start-uname" class="text-xs font-bold">Personal OS User</p>
+                    <p id="start-ubio" class="text-[10px] text-emerald-400">Smart AI Computer ID</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleStartMenu(false); openApp('settings')" class="p-2 rounded-lg hover:bg-white/10" title="Settings & Profile"><i class="fa-solid fa-gear text-xs"></i></button>
+                <button type="button" onclick="toggleFullscreen()" class="p-2 rounded-lg hover:bg-white/10" title="Fullscreen"><i class="fa-solid fa-expand text-xs"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Settings Control Center -->
+    <div id="control-center" class="fixed bottom-[60px] right-3 w-[92vw] max-w-[340px] glass-dark rounded-2xl p-4 shadow-2xl z-[8600] hidden">
+        <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Quick Settings</span>
+            <button type="button" onclick="toggleControlCenter(false)" class="text-xs text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+            <button type="button" id="cc-wifi" onclick="toggleQuickTile('wifi')" class="p-2.5 rounded-xl bg-sky-500 text-white flex flex-col items-center gap-1 transition">
+                <i class="fa-solid fa-wifi text-xs"></i><span class="text-[11px] font-semibold">Wi-Fi</span><span id="cc-wifi-txt" class="text-[9px] opacity-90">Connected</span>
+            </button>
+            <button type="button" id="cc-net" onclick="toggleQuickTile('internet')" class="p-2.5 rounded-xl bg-white/10 flex flex-col items-center gap-1 transition">
+                <i class="fa-solid fa-globe text-xs text-sky-400"></i><span class="text-[11px] font-semibold">Internet</span><span id="cc-net-txt" class="text-[9px] text-slate-300">Online</span>
+            </button>
+            <button type="button" id="cc-bt" onclick="toggleQuickTile('bt')" class="p-2.5 rounded-xl bg-white/10 flex flex-col items-center gap-1 transition">
+                <i class="fa-brands fa-bluetooth-b text-xs text-indigo-400"></i><span class="text-[11px] font-semibold">Bluetooth</span><span id="cc-bt-txt" class="text-[9px] text-slate-300">Ready</span>
+            </button>
+            <button type="button" onclick="triggerNearbyShare()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15 flex flex-col items-center gap-1 transition">
+                <i class="fa-solid fa-share-nodes text-xs text-emerald-400"></i><span class="text-[11px] font-semibold">Share</span><span class="text-[9px] text-slate-300">Send File</span>
+            </button>
+            <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15 flex flex-col items-center gap-1 transition">
+                <i class="fa-solid fa-circle-half-stroke text-xs text-amber-400"></i><span class="text-[11px] font-semibold">Theme</span><span id="cc-theme-txt" class="text-[9px] text-slate-300">Dark</span>
+            </button>
+            <button type="button" onclick="toggleA11y()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15 flex flex-col items-center gap-1 transition">
+                <i class="fa-solid fa-universal-access text-xs text-purple-400"></i><span class="text-[11px] font-semibold">Large UI</span><span id="cc-a11y-txt" class="text-[9px] text-slate-300">Off</span>
+            </button>
+        </div>
+        <div class="space-y-2.5 text-xs mb-3">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-volume-high text-sky-400 w-4"></i>
+                <input type="range" min="0" max="100" value="80" oninput="document.getElementById('cc-vol-v').textContent=this.value+'%'" class="flex-1 accent-sky-400">
+                <span id="cc-vol-v" class="w-8 text-right text-[11px]">80%</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-sun text-amber-400 w-4"></i>
+                <input type="range" min="50" max="100" value="100" oninput="document.getElementById('bri-ov').style.opacity=(1-this.value/100); document.getElementById('cc-bri-v').textContent=this.value+'%'" class="flex-1 accent-amber-400">
+                <span id="cc-bri-v" class="w-8 text-right text-[11px]">100%</span>
+            </div>
+        </div>
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+            <span class="font-semibold text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-battery-three-quarters"></i> <span id="cc-bat">85%</span></span>
+            <button type="button" onclick="toggleControlCenter(false); openApp('settings')" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </div>
+
+    <!-- Centered Windows 11 Taskbar -->
+    <footer class="fixed bottom-0 left-0 w-full h-[52px] glass-dark border-t border-white/15 px-2.5 flex items-center justify-between z-[8500]">
+        <div onclick="openApp('clock')" class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg hover:bg-white/10 cursor-pointer">
+            <i class="fa-solid fa-cloud-sun text-amber-300 text-sm"></i>
+            <div class="leading-tight"><p class="text-[11px] font-bold">27°C Clear</p><p class="text-[10px] text-slate-300">Smart OS</p></div>
+        </div>
+
+        <div class="flex items-center gap-1.5 mx-auto">
+            <button id="start-btn" type="button" onclick="toggleStartMenu()" class="p-2 rounded-xl hover:bg-white/15 active:scale-90 transition" title="Start Menu">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                    <rect x="2" y="2" width="9" height="9" rx="1.5" fill="#38BDF8"/>
+                    <rect x="13" y="2" width="9" height="9" rx="1.5" fill="#0EA5E9"/>
+                    <rect x="2" y="13" width="9" height="9" rx="1.5" fill="#0284C7"/>
+                    <rect x="13" y="13" width="9" height="9" rx="1.5" fill="#38BDF8"/>
+                </svg>
+            </button>
+            <button type="button" onclick="toggleStartMenu(true)" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs w-32 md:w-40">
+                <i class="fa-solid fa-magnifying-glass text-[11px] text-sky-400"></i><span class="text-slate-300">Search</span>
+            </button>
+            <div class="h-5 w-[1px] bg-white/15 mx-0.5"></div>
+            <div id="taskbar-apps" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+            <button id="cursor-btn" type="button" onclick="toggleVirtualCursor()" class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-300 text-[11px] font-semibold flex items-center gap-1" title="Toggle Cursor Indicator">
+                <i class="fa-solid fa-arrow-pointer text-xs"></i><span class="hidden lg:inline">Mouse</span>
+            </button>
+            <button type="button" onclick="toggleControlCenter()" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] flex items-center gap-1.5" title="Quick Settings">
+                <i class="fa-solid fa-wifi text-[11px] text-sky-400"></i>
+                <i class="fa-solid fa-volume-high text-[11px]"></i>
+                <span id="tray-bat" class="text-[10px] font-bold text-emerald-400">85%</span>
+            </button>
+            <div onclick="openApp('calendar')" class="text-right px-1.5 py-1 rounded-lg hover:bg-white/10 cursor-pointer leading-tight">
+                <p id="tb-time" class="text-[11px] font-semibold">09:13 PM</p>
+                <p id="tb-date" class="text-[10px] text-slate-300">26-11-2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           1. VERSIONED SAFE STORAGE (v5_final) — PREVENTS STALE CACHE FREEZES
+           ========================================================================== */
+        const STORAGE_KEY = 'smart_ai_os_v5_final';
+        let osState = {
+            profile: { name: 'Personal OS User', bio: 'Smart AI Computer ID', avatar: '', wallpaper: 'wp-bloom', light: false, a11y: false },
+            desktopPinMap: {},
+            iconPositions: {},
+            customApps: [],
+            photos: [],
+            videos: [],
+            notes: 'Welcome to Smart AI Computer OS (Final Edition)!\n\n- Drag icons or windows smoothly.\n- Use Browser for Real Tabs or Inline Video/Web.\n- Use This PC to Extract & Download files.',
+            aiHistory: []
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        osState = { ...osState, ...parsed, profile: { ...osState.profile, ...(parsed.profile || {}) } };
+                        ['desktopPinMap', 'iconPositions'].forEach(k => { if (!osState[k] || typeof osState[k] !== 'object') osState[k] = {}; });
+                        if (!osState.profile) osState.profile = { name: 'Personal OS User', bio: 'Smart AI Computer ID', avatar: '', wallpaper: 'wp-bloom', light: false, a11y: false };
+                        if (!Array.isArray(osState.customApps)) osState.customApps = [];
+                        if (!Array.isArray(osState.photos)) osState.photos = [];
+                        if (!Array.isArray(osState.videos)) osState.videos = [];
+                        if (!Array.isArray(osState.aiHistory)) osState.aiHistory = [];
+                    }
+                }
+            } catch (e) {
+                console.warn('Storage reset cleanly');
+            }
+        }
+
+        function saveState() {
+            for (let i = 0; i < 30; i++) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(osState)); return; }
+                catch (e) {
+                    if (osState.videos.length) osState.videos.pop();
+                    else if (osState.photos.length > 1) osState.photos.pop();
+                    else return;
+                    showToast('Storage full: purani media hata di');
+                }
+            }
+        }
+
+        loadState();
+
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('os-toast');
+            const txt = document.getElementById('os-toast-msg');
+            if (!el || !txt) return;
+            txt.textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2500);
+        }
+
+        /* ==========================================================================
+           2. SMOOTH NON-BLOCKING VIRTUAL CURSOR
+           ========================================================================== */
+        let cursorOn = osState.profile.cursor !== false, curRaf = 0, cx = -100, cy = -100;
+        const cursorEl = document.getElementById('virtual-cursor');
+        document.documentElement.classList.toggle('vc-on', cursorOn);
+        if (cursorEl) cursorEl.style.display = cursorOn ? 'block' : 'none';
+        cx = window.innerWidth / 2; cy = window.innerHeight / 2; drawCursor();
+        function drawCursor() { curRaf = 0; if (cursorEl) cursorEl.style.transform = `translate3d(${cx - 2}px, ${cy - 2}px, 0)`; }
+
+        window.addEventListener('pointermove', (e) => {
+            if (!cursorOn) return;
+            cx = e.clientX; cy = e.clientY;
+            if (!curRaf) curRaf = requestAnimationFrame(drawCursor);
+        }, { passive: true });
+
+        window.addEventListener('pointerdown', (e) => {
+            if (!cursorOn) return;
+            cx = e.clientX; cy = e.clientY; if (!curRaf) curRaf = requestAnimationFrame(drawCursor);
+            const r = document.createElement('div');
+            r.className = 'click-ripple';
+            r.style.left = e.clientX + 'px';
+            r.style.top = e.clientY + 'px';
+            document.body.appendChild(r);
+            setTimeout(() => r.remove(), 420);
+        }, { passive: true });
+
+        function toggleVirtualCursor() {
+            cursorOn = !cursorOn;
+            if (cursorEl) cursorEl.style.display = cursorOn ? 'block' : 'none';
+            document.documentElement.classList.toggle('vc-on', cursorOn);
+            osState.profile.cursor = cursorOn; saveState();
+            const cb = document.getElementById('cursor-btn'); if (cb) cb.classList.toggle('opacity-40', !cursorOn);
+            showToast(cursorOn ? 'Mouse Arrow ON' : 'Mouse Arrow OFF');
+        }
+
+        /* ==========================================================================
+           3. APPS REGISTRY, MOVABLE DESKTOP ICONS & START MENU
+           ========================================================================== */
+        const baseApps = [
+            { id: 'browser', name: 'Chrome Browser', icon: 'fa-brands fa-chrome', color: 'from-sky-400 to-blue-600', pinned: true, onDesktop: true },
+            { id: 'files', name: 'This PC', icon: 'fa-solid fa-folder-open', color: 'from-amber-400 to-orange-500', pinned: true, onDesktop: true },
+            { id: 'camera', name: 'Camera', icon: 'fa-solid fa-camera', color: 'from-rose-500 to-orange-500', pinned: true, onDesktop: true },
+            { id: 'gallery', name: 'Photos & Videos', icon: 'fa-solid fa-images', color: 'from-purple-500 to-indigo-600', pinned: true, onDesktop: true },
+            { id: 'settings', name: 'Settings & ID', icon: 'fa-solid fa-user-gear', color: 'from-slate-500 to-slate-700', pinned: true, onDesktop: true },
+            { id: 'ai', name: 'AI Assistant', icon: 'fa-solid fa-wand-magic-sparkles', color: 'from-fuchsia-500 to-indigo-600', pinned: false, onDesktop: false },
+            { id: 'clock', name: 'Clock & Timer', icon: 'fa-solid fa-stopwatch', color: 'from-cyan-400 to-blue-600', pinned: false, onDesktop: false },
+            { id: 'calendar', name: 'Calendar', icon: 'fa-solid fa-calendar-days', color: 'from-sky-500 to-indigo-600', pinned: false, onDesktop: false },
+            { id: 'notepad', name: 'Notepad', icon: 'fa-solid fa-file-lines', color: 'from-indigo-400 to-purple-600', pinned: false, onDesktop: false },
+            { id: 'calc', name: 'Calculator', icon: 'fa-solid fa-calculator', color: 'from-pink-500 to-rose-600', pinned: false, onDesktop: false },
+            { id: 'snake', name: 'Neon Snake', icon: 'fa-solid fa-gamepad', color: 'from-lime-400 to-green-600', pinned: false, onDesktop: false }
+        ];
+
+        function allApps() {
+            const list = [...baseApps, ...osState.customApps];
+            return list.map(a => ({
+                ...a,
+                onDesktop: Object.prototype.hasOwnProperty.call(osState.desktopPinMap, a.id)
+                    ? Boolean(osState.desktopPinMap[a.id])
+                    : Boolean(a.onDesktop)
+            }));
+        }
+
+        function setOnDesktop(id, flag) {
+            osState.desktopPinMap[id] = Boolean(flag);
+            saveState();
+            renderDesktopAndMenus(document.getElementById('start-search')?.value || '');
+            showToast(flag ? 'Added to Desktop' : 'Removed from Desktop');
+        }
+
+        function resetDesktopLayout() {
+            osState.desktopPinMap = {};
+            osState.iconPositions = {};
+            saveState();
+            renderDesktopAndMenus();
+            showToast('Desktop icons reset');
+        }
+
+        const ctxEl = document.getElementById('ctx-menu');
+        function hideCtx() { ctxEl.classList.add('hidden'); }
+        function showCtx(x, y, items) {
+            ctxEl.innerHTML = '';
+            items.forEach(it => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left hover:bg-white/10 ' + (it.danger ? 'text-rose-400' : '');
+                b.innerHTML = '<span class="w-5 text-center">' + it.icon + '</span><span>' + esc(it.label) + '</span>';
+                b.onclick = () => { if (it.keep) it.fn(b); else { hideCtx(); it.fn(); } };
+                ctxEl.appendChild(b);
+            });
+            ctxEl.classList.remove('hidden');
+            const w = ctxEl.offsetWidth, h = ctxEl.offsetHeight;
+            ctxEl.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, x)) + 'px';
+            ctxEl.style.top = Math.max(6, Math.min(window.innerHeight - h - 60, y)) + 'px';
+        }
+        document.addEventListener('pointerdown', (e) => { if (!ctxEl.contains(e.target)) hideCtx(); }, { passive: true });
+
+        async function shareApp(app) {
+            const text = app.url ? app.name + ' - ' + app.url : app.name + ' (Smart AI Computer OS)';
+            if (navigator.share) { try { await navigator.share({ title: app.name, text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+            try { await navigator.clipboard.writeText(text); showToast('Copy ho gaya'); } catch (e) { showToast(text); }
+        }
+        function deleteApp(app) {
+            if (app.url) {
+                osState.customApps = osState.customApps.filter(a => a.id !== app.id);
+                delete osState.desktopPinMap[app.id]; delete osState.iconPositions[app.id];
+                if (openWindows[app.id]) closeWin(app.id);
+                saveState(); renderDesktopAndMenus(); showToast(app.name + ' delete ho gaya');
+            } else { setOnDesktop(app.id, false); showToast('Desktop se hataya (Start menu se wapas laa sakte hain)'); }
+        }
+        function showIconMenu(x, y, app) {
+            showCtx(x, y, [
+                { icon: '▶️', label: 'Open', fn: () => openApp(app.id) },
+                { icon: '🔗', label: 'Share', fn: () => shareApp(app) },
+                { icon: '🗑️', label: 'Delete', danger: true, fn: () => deleteApp(app) }
+            ]);
+        }
+        function resetPC() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} location.reload(); }
+        function showDesktopMenu(x, y) {
+            showCtx(x, y, [
+                { icon: '♻️', label: 'Reset Desktop Icons', fn: resetDesktopLayout },
+                { icon: '⚠️', label: 'Reset PC (sab data)', danger: true, keep: true, fn: (b) => {
+                    if (b.dataset.sure) resetPC();
+                    else { b.dataset.sure = 1; b.querySelector('span:last-child').textContent = 'Pakka? Dobara dabayen'; }
+                } },
+                { icon: '⚙️', label: 'Settings', fn: () => openApp('settings') },
+                { icon: '◐', label: 'Light / Dark Theme', fn: toggleTheme },
+                { icon: '⛶', label: 'Fullscreen', fn: toggleFullscreen }
+            ]);
+        }
+        (function () {
+            const da = document.getElementById('desktop-area');
+            let lt = 0, lx = 0, ly = 0;
+            da.addEventListener('pointerup', (e) => {
+                if (e.target !== da) return;
+                const n = Date.now();
+                if (n - lt < 400 && Math.hypot(e.clientX - lx, e.clientY - ly) < 35) { lt = 0; showDesktopMenu(e.clientX, e.clientY); }
+                else { lt = n; lx = e.clientX; ly = e.clientY; }
+            });
+            da.addEventListener('contextmenu', (e) => { if (e.target.closest('.desktop-icon')) return; e.preventDefault(); showDesktopMenu(e.clientX, e.clientY); });
+        })();
+
+        function attachIconDrag(el, app) {
+            let sx = 0, sy = 0, ol = 0, ot = 0, down = false, armed = false, dragging = false, cancelled = false, timer = null, ptype = '', px = 0, py = 0;
+            const clear = () => { clearTimeout(timer); timer = null; };
+            el.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!armed) showIconMenu(e.clientX, e.clientY, app); });
+            el.addEventListener('pointerdown', (e) => {
+                if (e.button) return;
+                down = true; armed = dragging = cancelled = false; ptype = e.pointerType;
+                sx = px = e.clientX; sy = py = e.clientY; ol = el.offsetLeft; ot = el.offsetTop; clear();
+                if (ptype === 'mouse') armed = true;
+                else timer = setTimeout(() => {
+                    if (!down || cancelled) return;
+                    armed = true; el.style.transform = 'scale(1.1)';
+                    try { navigator.vibrate && navigator.vibrate(15); } catch (_) {}
+                    showIconMenu(px, py, app);
+                }, 400);
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+            el.addEventListener('pointermove', (e) => {
+                if (!down) return;
+                const dx = e.clientX - sx, dy = e.clientY - sy, dist = Math.hypot(dx, dy);
+                if (!armed) { if (dist > 12) { cancelled = true; clear(); } return; }
+                if (dragging || dist > (ptype === 'mouse' ? 8 : 12)) {
+                    if (!dragging) { dragging = true; hideCtx(); }
+                    const maxX = Math.max(60, window.innerWidth - 90);
+                    const maxY = Math.max(60, window.innerHeight - 140);
+                    el.style.left = Math.max(8, Math.min(maxX, ol + dx)) + 'px';
+                    el.style.top = Math.max(8, Math.min(maxY, ot + dy)) + 'px';
+                }
+            });
+            const end = (e) => {
+                clear();
+                if (!down) return;
+                down = false; el.style.transform = '';
+                if (dragging) { osState.iconPositions[app.id] = { left: el.offsetLeft, top: el.offsetTop }; saveState(); }
+                else if (e.type === 'pointerup' && !cancelled && (ptype === 'mouse' || !armed)) openApp(app.id);
+            };
+            el.addEventListener('pointerup', end);
+            el.addEventListener('pointercancel', end);
+        }
+
+        function renderDesktopAndMenus(query = '') {
+            const apps = allApps();
+            const dContainer = document.getElementById('desktop-icons');
+            const sGrid = document.getElementById('start-apps-grid');
+            const tbApps = document.getElementById('taskbar-apps');
+            if (!dContainer || !sGrid || !tbApps) return;
+
+            dContainer.innerHTML = '';
+            apps.filter(a => a.onDesktop).forEach((app, idx) => {
+                const pos = osState.iconPositions[app.id] || { left: 14 + Math.floor(idx / 3) * 92, top: 14 + (idx % 3) * 96 };
+                const div = document.createElement('div');
+                div.className = 'desktop-icon absolute pointer-events-auto w-[78px] p-2 rounded-xl flex flex-col items-center gap-1.5 text-center cursor-grab';
+                div.style.left = pos.left + 'px';
+                div.style.top = pos.top + 'px';
+                div.innerHTML = `
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center text-white text-xl shadow-lg"><i class="${app.icon}"></i></div>
+                    <span class="text-[11px] font-medium text-white drop-shadow leading-tight line-clamp-2">${esc(app.name)}</span>
+                `;
+                attachIconDrag(div, app);
+                dContainer.appendChild(div);
+            });
+
+            const q = query.trim().toLowerCase();
+            sGrid.innerHTML = apps.filter(a => !q || a.name.toLowerCase().includes(q)).map(app => `
+                <div onclick="toggleStartMenu(false); openApp('${app.id}')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1.5 text-center cursor-pointer transition">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${app.color} flex items-center justify-center text-white text-base shadow"><i class="${app.icon}"></i></div>
+                    <span class="text-[11px] font-medium truncate w-full">${esc(app.name)}</span>
+                    <button type="button" onclick="event.stopPropagation(); setOnDesktop('${app.id}', ${!app.onDesktop})" class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${app.onDesktop ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'}">
+                        ${app.onDesktop ? 'On Desktop ✓' : '+ Desktop'}
+                    </button>
+                </div>
+            `).join('');
+
+            tbApps.innerHTML = '';
+            apps.filter(a => a.pinned || openWindows[a.id]).forEach(app => {
+                const isOpen = !!openWindows[app.id];
+                const isMin = isOpen && openWindows[app.id].min;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `relative p-2 rounded-xl transition ${isOpen ? 'bg-white/15' : 'hover:bg-white/10'}`;
+                btn.title = app.name;
+                btn.onclick = () => !isOpen ? openApp(app.id) : (isMin ? restoreWin(app.id) : focusWin(app.id));
+                btn.innerHTML = `
+                    <div class="w-6 h-6 rounded-lg bg-gradient-to-br ${app.color} flex items-center justify-center text-white text-xs shadow"><i class="${app.icon}"></i></div>
+                    ${isOpen ? `<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-2.5 h-1 rounded-full ${isMin ? 'bg-slate-400' : 'bg-sky-400'}"></span>` : ''}
+                `;
+                tbApps.appendChild(btn);
+            });
+        }
+
+        function toggleStartMenu(force) {
+            const m = document.getElementById('start-menu');
+            if (!m) return;
+            const show = typeof force === 'boolean' ? force : m.classList.contains('hidden');
+            m.classList.toggle('hidden', !show);
+            if (show) {
+                const inp = document.getElementById('start-search');
+                if (inp) { inp.value = ''; renderDesktopAndMenus(''); }
+            }
+        }
+
+        function toggleControlCenter(force) {
+            const p = document.getElementById('control-center');
+            if (!p) return;
+            const show = typeof force === 'boolean' ? force : p.classList.contains('hidden');
+            p.classList.toggle('hidden', !show);
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            const sm = document.getElementById('start-menu');
+            if (sm && !sm.classList.contains('hidden') && !sm.contains(e.target) && !e.target.closest('#start-btn') && !e.target.closest('[onclick*="toggleStartMenu"]')) {
+                toggleStartMenu(false);
+            }
+            const cc = document.getElementById('control-center');
+            if (cc && !cc.classList.contains('hidden') && !cc.contains(e.target) && !e.target.closest('[onclick*="toggleControlCenter"]')) {
+                toggleControlCenter(false);
+            }
+        }, { passive: true });
+
+        /* ==========================================================================
+           4. MULTI-WINDOW MANAGER (SLIDE, DRAG, RESIZE, MINIMIZE, MAXIMIZE)
+           ========================================================================== */
+        let zTop = 100;
+        const openWindows = {};
+
+        function openApp(id) {
+            const app = allApps().find(a => a.id === id);
+            if (!app) return;
+            if (app.url && window.AndroidBridge) { AndroidBridge.openBrowser(app.url); return; }
+            if (openWindows[id]) { restoreWin(id); focusWin(id); return; }
+
+            const wrap = document.getElementById('windows-container');
+            const win = document.createElement('div');
+            win.id = 'win-' + id;
+            win.className = 'win-box rounded-2xl overflow-hidden flex flex-col absolute';
+
+            const mob = window.innerWidth < 640;
+            const w = mob ? Math.floor(window.innerWidth * 0.94) : Math.min(820, Math.floor(window.innerWidth * 0.76));
+            const h = mob ? Math.floor(window.innerHeight * 0.76) : Math.min(540, Math.floor(window.innerHeight * 0.78));
+            const off = (Object.keys(openWindows).length % 5) * 18;
+            win.style.width = w + 'px';
+            win.style.height = h + 'px';
+            win.style.left = (mob ? Math.floor(window.innerWidth * 0.03) : Math.max(20, Math.floor((window.innerWidth - w) / 2) + off)) + 'px';
+            win.style.top = (mob ? 12 : Math.max(16, Math.floor((window.innerHeight - 52 - h) / 2) + off)) + 'px';
+            win.style.zIndex = ++zTop;
+
+            win.innerHTML = `
+                <div class="win-header h-10 bg-slate-900/90 border-b border-white/10 px-3 flex items-center justify-between cursor-grab shrink-0 select-none">
+                    <div class="flex items-center gap-2 overflow-hidden">
+                        <div class="w-5 h-5 rounded-md bg-gradient-to-br ${app.color} flex items-center justify-center text-white text-[10px]"><i class="${app.icon}"></i></div>
+                        <span class="text-xs font-bold text-white truncate">${esc(app.name)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="minWin('${id}')" class="w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center text-slate-300"><i class="fa-solid fa-minus text-xs"></i></button>
+                        <button type="button" onclick="maxWin('${id}')" class="w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center text-slate-300"><i class="fa-regular fa-square text-xs"></i></button>
+                        <button type="button" onclick="closeWin('${id}')" class="w-7 h-7 rounded-lg hover:bg-rose-500 text-slate-300 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+                </div>
+                <div id="body-${id}" class="win-body-bg flex-1 w-full h-full overflow-auto bg-slate-950/70 relative">${buildAppHTML(app)}</div>
+                <button type="button" class="win-slide-btn absolute left-2.5 bottom-2 z-20 px-2.5 py-1 rounded-full bg-slate-900/95 border border-sky-400/35 text-[10px] font-bold text-sky-300 flex items-center gap-1 cursor-grab shadow-lg">
+                    <i class="fa-solid fa-arrows-up-down-left-right"></i> Slide
+                </button>
+                <div class="resize-handle flex items-end justify-end p-1 text-white/35"><i class="fa-solid fa-caret-right rotate-45 text-[10px]"></i></div>
+            `;
+
+            win.addEventListener('pointerdown', () => focusWin(id), { passive: true });
+            wrap.appendChild(win);
+            openWindows[id] = { min: false, max: false, prev: null };
+            bindWinDragResize(win, id);
+            initApp(id);
+            renderDesktopAndMenus();
+        }
+
+        function focusWin(id) { const w = document.getElementById('win-' + id); if (w) w.style.zIndex = ++zTop; }
+        function minWin(id) { const w = document.getElementById('win-' + id); if (w && openWindows[id]) { w.style.display = 'none'; openWindows[id].min = true; renderDesktopAndMenus(); } }
+        function restoreWin(id) { const w = document.getElementById('win-' + id); if (w && openWindows[id]) { w.style.display = 'flex'; openWindows[id].min = false; focusWin(id); renderDesktopAndMenus(); } }
+        function maxWin(id) {
+            const w = document.getElementById('win-' + id), st = openWindows[id];
+            if (!w || !st) return;
+            if (!st.max) {
+                st.prev = { l: w.style.left, t: w.style.top, w: w.style.width, h: w.style.height };
+                w.style.left = '0px'; w.style.top = '0px'; w.style.width = '100%'; w.style.height = '100%';
+                w.classList.remove('rounded-2xl'); st.max = true;
+            } else {
+                if (st.prev) { w.style.left = st.prev.l; w.style.top = st.prev.t; w.style.width = st.prev.w; w.style.height = st.prev.h; }
+                w.classList.add('rounded-2xl'); st.max = false;
+            }
+        }
+        function closeWin(id) {
+            if (id === 'camera') stopCam();
+            if (id === 'snake' && snakeTimer) { clearInterval(snakeTimer); snakeTimer = null; }
+            const w = document.getElementById('win-' + id);
+            if (w) w.remove();
+            delete openWindows[id];
+            renderDesktopAndMenus();
+        }
+
+        function bindWinDragResize(win, id) {
+            const hdr = win.querySelector('.win-header');
+            const sld = win.querySelector('.win-slide-btn');
+            const rsz = win.querySelector('.resize-handle');
+            let pid = null, mode = '', sx = 0, sy = 0, sl = 0, st = 0, sw = 0, sh = 0;
+
+            const start = (e, m, el) => {
+                if (e.button || openWindows[id]?.max) return;
+                pid = e.pointerId; mode = m; sx = e.clientX; sy = e.clientY;
+                sl = win.offsetLeft; st = win.offsetTop; sw = win.offsetWidth; sh = win.offsetHeight;
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                document.body.classList.add('dragging');
+                focusWin(id);
+            };
+            hdr.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) start(e, 'drag', hdr); });
+            hdr.addEventListener('dblclick', (e) => { if (!e.target.closest('button')) maxWin(id); });
+            if (sld) sld.addEventListener('pointerdown', (e) => { e.stopPropagation(); start(e, 'drag', sld); });
+            rsz.addEventListener('pointerdown', (e) => { e.stopPropagation(); start(e, 'resize', rsz); });
+
+            const move = (e) => {
+                if (pid !== e.pointerId) return;
+                const dx = e.clientX - sx, dy = e.clientY - sy;
+                if (mode === 'drag') {
+                    win.style.left = Math.max(-20, Math.min(window.innerWidth - 70, sl + dx)) + 'px';
+                    win.style.top = Math.max(0, Math.min(window.innerHeight - 90, st + dy)) + 'px';
+                } else if (mode === 'resize') {
+                    win.style.width = Math.max(260, sw + dx) + 'px';
+                    win.style.height = Math.max(210, sh + dy) + 'px';
+                }
+            };
+            const end = (e) => { if (pid === e.pointerId) { pid = null; mode = ''; document.body.classList.remove('dragging'); } };
+            [hdr, sld, rsz].forEach(el => {
+                if (!el) return;
+                el.addEventListener('pointermove', move);
+                el.addEventListener('pointerup', end);
+                el.addEventListener('pointercancel', end);
+            });
+        }
+
+        /* ==========================================================================
+           5. APP TEMPLATES (BROWSER + VIDEO, THIS PC, CAMERA, GALLERY, AI, ETC.)
+           ========================================================================== */
+        function buildAppHTML(app) {
+            if (app.url) {
+                return `
+                    <div class="w-full h-full flex flex-col">
+                        <div class="p-2 bg-slate-900 border-b border-white/10 flex items-center justify-between text-xs">
+                            <span class="truncate text-sky-300">${esc(app.url)}</span>
+                            <button type="button" data-u="${esc(app.url)}" onclick="openReal(this.dataset.u)" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold shrink-0">Open Real Tab ↗</button>
+                        </div>
+                        <iframe src="${esc(app.url)}" class="w-full flex-1 border-0 bg-white" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+                    </div>`;
+            }
+
+            switch (app.id) {
+                case 'browser':
+                    return `
+                        <div class="w-full h-full flex flex-col bg-slate-900">
+                            <div id="br-tabs" class="px-2 pt-1.5 bg-slate-950 border-b border-white/10 flex items-center gap-1 overflow-x-auto text-[11px]"></div>
+                            <div class="p-2 bg-slate-800 border-b border-white/10 flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="brBack()" class="p-1.5 rounded-lg hover:bg-white/10 text-xs" title="Back"><i class="fa-solid fa-arrow-left"></i></button>
+                                <button type="button" onclick="brRefresh()" class="p-1.5 rounded-lg hover:bg-white/10 text-xs" title="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
+                                <button type="button" onclick="brAddTab('https://www.youtube.com','YouTube')" class="px-2 py-1 rounded-lg bg-white/10 text-[11px]">+ Tab</button>
+                                <div class="flex-1 min-w-[130px] flex items-center bg-slate-950 rounded-full px-3 py-1.5 border border-white/15">
+                                    <i class="fa-brands fa-chrome text-sky-400 text-xs mr-2"></i>
+                                    <input id="br-url" type="text" value="https://www.youtube.com" onkeydown="if(event.key==='Enter') brGo()" placeholder="Paste YouTube link or URL..." class="w-full bg-transparent text-xs text-white focus:outline-none">
+                                </div>
+                                <button type="button" onclick="brGo()" class="px-3 py-1.5 rounded-full bg-sky-500 text-white text-xs font-bold">Go</button>
+                                <button type="button" onclick="brOpenRealTab()" class="px-3 py-1.5 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold flex items-center gap-1">Real Tab ↗</button>
+                                <button type="button" onclick="openHere(normUrl(document.getElementById('br-url').value))" class="px-3 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold">Same Tab</button>
+                            </div>
+                            <div class="px-2.5 py-1.5 bg-slate-800/70 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+                                <button type="button" onclick="brSwitchView('video')" class="px-2.5 py-0.5 rounded bg-rose-500/25 text-rose-200 font-semibold shrink-0"><i class="fa-solid fa-play mr-1"></i>Video Player</button>
+                                <button type="button" onclick="brOpenExternal('https://www.youtube.com')" class="px-2.5 py-0.5 rounded bg-rose-600/30 text-white font-semibold shrink-0">YouTube ↗</button>
+                                <button type="button" onclick="brOpenExternal('https://www.google.com')" class="px-2.5 py-0.5 rounded bg-sky-500/25 text-sky-200 font-semibold shrink-0">Google ↗</button>
+                                <button type="button" onclick="brOpenExternal('https://poki.com')" class="px-2.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 font-semibold shrink-0">Poki Games ↗</button>
+                                <button type="button" onclick="brLoadWeb('https://en.wikipedia.org/wiki/Main_Page')" class="px-2.5 py-0.5 rounded bg-white/10 text-slate-200 shrink-0">Wikipedia</button>
+                            </div>
+
+                            <!-- In-OS Video & YouTube Player -->
+                            <div id="br-video-pane" class="flex-1 bg-slate-950 p-3 overflow-y-auto flex flex-col gap-2.5">
+                                <div class="rounded-2xl overflow-hidden bg-black border border-white/15">
+                                    <video id="br-html-video" controls playsinline preload="none" class="w-full max-h-[240px] bg-black" src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"></video>
+                                    <div id="br-yt-box" class="hidden w-full aspect-video max-h-[250px]">
+                                        <iframe id="br-yt-iframe" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-white/5 p-2.5 rounded-xl text-xs">
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button type="button" onclick="brPlayStream('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4')" class="px-2.5 py-1 rounded-lg bg-sky-500/25 text-sky-200 font-semibold">Demo Video 1</button>
+                                        <button type="button" onclick="brPlayStream('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4')" class="px-2.5 py-1 rounded-lg bg-purple-500/25 text-purple-200 font-semibold">Demo Video 2</button>
+                                        <label class="px-2.5 py-1 rounded-lg bg-emerald-500/25 text-emerald-200 font-semibold cursor-pointer">Local Video<input type="file" accept="video/*" onchange="brPlayLocalFile(event)" class="hidden"></label>
+                                    </div>
+                                    <button type="button" onclick="brOpenExternal('https://www.youtube.com')" class="px-3 py-1 rounded-lg bg-rose-500 text-white font-bold text-[11px]">Open Full YouTube ↗</button>
+                                </div>
+                            </div>
+
+                            <!-- In-OS Web Viewer -->
+                            <div id="br-web-pane" class="hidden flex-1 bg-white">
+                                <iframe id="br-iframe" class="w-full h-full border-0 bg-white" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+                            </div>
+                        </div>`;
+
+                case 'files':
+                    return `
+                        <div class="h-full flex flex-col text-xs">
+                            <div class="p-2.5 bg-slate-900/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                                <span id="fm-crumb" class="font-bold text-sky-300"><i class="fa-solid fa-desktop mr-1.5"></i>This PC &gt; Home</span>
+                                <div class="flex items-center gap-1.5">
+                                    <input id="fm-q" type="text" oninput="renderFM()" placeholder="Search files..." class="bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1 w-32 sm:w-40">
+                                    <button type="button" onclick="fmNewNote()" class="px-2.5 py-1 rounded-lg bg-sky-500 text-white font-bold">+ Note</button>
+                                    <button type="button" onclick="fmNewZip()" class="px-2.5 py-1 rounded-lg bg-amber-500/25 text-amber-200 font-bold">+ Zip</button>
+                                </div>
+                            </div>
+                            <div class="flex-1 flex min-h-0 overflow-hidden">
+                                <aside class="w-28 sm:w-36 bg-slate-900/60 border-r border-white/10 p-2 space-y-1 shrink-0 overflow-y-auto">
+                                    <button type="button" onclick="fmNav('Home')" class="w-full px-2 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 font-semibold text-left">This PC</button>
+                                    <button type="button" onclick="fmNav('Documents')" class="w-full px-2 py-1.5 rounded-lg hover:bg-white/10 text-left">Documents</button>
+                                    <button type="button" onclick="fmNav('Downloads')" class="w-full px-2 py-1.5 rounded-lg hover:bg-white/10 text-left">Downloads</button>
+                                    <button type="button" onclick="fmNav('Music')" class="w-full px-2 py-1.5 rounded-lg hover:bg-white/10 text-left">Music</button>
+                                    <button type="button" onclick="openApp('gallery')" class="w-full px-2 py-1.5 rounded-lg hover:bg-white/10 text-left">Pictures</button>
+                                    <button type="button" onclick="openApp('gallery'); switchGalTab('videos')" class="w-full px-2 py-1.5 rounded-lg hover:bg-white/10 text-left">Videos</button>
+                                </aside>
+                                <div class="flex-1 p-3 overflow-y-auto space-y-3">
+                                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                                        <button type="button" onclick="fmNav('Documents')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1"><i class="fa-solid fa-folder text-xl text-sky-400"></i><span>Documents</span></button>
+                                        <button type="button" onclick="fmNav('Downloads')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1"><i class="fa-solid fa-folder text-xl text-emerald-400"></i><span>Downloads</span></button>
+                                        <button type="button" onclick="fmNav('Music')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1"><i class="fa-solid fa-folder text-xl text-amber-400"></i><span>Music</span></button>
+                                        <button type="button" onclick="openApp('gallery')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1"><i class="fa-solid fa-folder text-xl text-cyan-400"></i><span>Pictures</span></button>
+                                        <button type="button" onclick="openApp('gallery'); switchGalTab('videos')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1"><i class="fa-solid fa-folder text-xl text-purple-400"></i><span>Videos</span></button>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-3 max-w-xs">
+                                        <i class="fa-solid fa-hard-drive text-xl text-slate-300"></i>
+                                        <div class="flex-1">
+                                            <div class="font-bold">Internal (C:)</div>
+                                            <div class="w-full h-1.5 bg-slate-800 rounded-full my-1"><div class="h-full bg-sky-400 w-[30%]"></div></div>
+                                            <div id="fm-storage-txt" class="text-[10px] text-slate-400">Local Workspace Ready</div>
+                                        </div>
+                                    </div>
+                                    <div id="fm-list" class="space-y-1.5"></div>
+                                    <div id="fm-preview" class="p-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-[11px] text-slate-300">Tap a file to preview, extract, or download.</div>
+                                </div>
+                            </div>
+                        </div>`;
+
+                case 'camera':
+                    return `
+                        <div class="w-full h-full flex flex-col bg-black relative overflow-hidden">
+                            <video id="cam-video" autoplay playsinline muted class="w-full flex-1 object-cover bg-slate-950"></video>
+                            <canvas id="cam-sim-canvas" width="640" height="480" class="hidden w-full flex-1 object-cover"></canvas>
+                            <div id="cam-badge" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-[11px] text-emerald-300 border border-white/15">Initializing Camera...</div>
+                            <input id="cam-native" type="file" accept="image/*" capture="environment" onchange="uploadMedia(event)" class="hidden">
+                            <div class="h-20 bg-slate-950 border-t border-white/10 px-4 flex items-center justify-between shrink-0">
+                                <button type="button" onclick="openApp('gallery')" class="w-10 h-10 rounded-xl bg-white/10 text-white flex items-center justify-center"><i class="fa-solid fa-images"></i></button>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" onclick="enableSimCam()" class="px-2.5 py-1 rounded-lg bg-white/10 text-emerald-300 text-[11px] font-semibold">Sim Cam</button>
+                                    <button type="button" onclick="takePhoto()" class="w-14 h-14 rounded-full bg-white border-4 border-sky-400 active:scale-90 transition flex items-center justify-center"><div class="w-10 h-10 rounded-full bg-slate-100"></div></button>
+                                    <button type="button" id="rec-btn" onclick="toggleRecVideo()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[11px] font-bold">Rec Video</button>
+                                </div>
+                                <button type="button" onclick="flipCam()" class="w-10 h-10 rounded-xl bg-white/10 text-white flex items-center justify-center"><i class="fa-solid fa-camera-rotate"></i></button>
+                            </div>
+                        </div>`;
+
+                case 'gallery':
+                    return `
+                        <div class="p-3.5 h-full flex flex-col text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-white/10">
+                                <div class="flex gap-1.5 bg-white/5 p-1 rounded-xl">
+                                    <button type="button" id="gal-btn-p" onclick="switchGalTab('photos')" class="px-3 py-1 rounded-lg bg-sky-500 text-white font-bold">Photos (${osState.photos.length})</button>
+                                    <button type="button" id="gal-btn-v" onclick="switchGalTab('videos')" class="px-3 py-1 rounded-lg text-slate-300 font-semibold">Videos (${osState.videos.length})</button>
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="openApp('camera')" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white font-bold">+ Camera</button>
+                                    <label class="px-2.5 py-1 rounded-lg bg-white/10 text-sky-300 font-semibold cursor-pointer">+ Upload<input type="file" accept="image/*,video/*" onchange="uploadMedia(event)" class="hidden"></label>
+                                </div>
+                            </div>
+                            <div id="photo-ed" class="hidden mb-3 p-3 rounded-2xl bg-slate-900 border border-sky-400/30 space-y-2">
+                                <div class="flex justify-between font-bold text-sky-300"><span>Photo Editor</span><button type="button" onclick="closeEd()">✕</button></div>
+                                <div class="flex flex-col sm:flex-row items-center gap-3">
+                                    <div class="w-24 h-24 rounded-xl bg-black flex items-center justify-center overflow-hidden shrink-0"><img id="ed-img" src="" class="max-w-full max-h-full object-contain"></div>
+                                    <div class="flex-1 w-full space-y-2">
+                                        <div class="flex items-center gap-2"><span>Zoom:</span><input id="ed-zoom" type="range" min="50" max="170" value="100" oninput="updateEd()" class="flex-1 accent-sky-400"></div>
+                                        <div class="flex flex-wrap gap-1">
+                                            <button type="button" onclick="setEdFilter('none')" class="px-2 py-0.5 rounded bg-white/10">Normal</button>
+                                            <button type="button" onclick="setEdFilter('saturate(1.5) contrast(1.1)')" class="px-2 py-0.5 rounded bg-white/10">Vivid</button>
+                                            <button type="button" onclick="setEdFilter('sepia(0.5)')" class="px-2 py-0.5 rounded bg-white/10">Warm</button>
+                                            <button type="button" onclick="setEdFilter('grayscale(1)')" class="px-2 py-0.5 rounded bg-white/10">B&amp;W</button>
+                                        </div>
+                                        <button type="button" onclick="saveEdPhoto()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold">Save Copy</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="gal-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto flex-1 content-start"></div>
+                        </div>`;
+
+                case 'ai':
+                    return `
+                        <div class="p-3.5 h-full flex flex-col text-xs">
+                            <div class="flex justify-between items-center pb-2 mb-2 border-b border-white/10">
+                                <span class="font-bold text-fuchsia-300">Personal AI Assistant (Hindi &amp; English)</span>
+                                <button type="button" onclick="osState.aiHistory=[]; saveState(); renderAI();" class="px-2 py-0.5 rounded bg-white/10">Clear</button>
+                            </div>
+                            <div id="ai-log" class="flex-1 overflow-y-auto space-y-2 mb-2.5"></div>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="voiceAI()" class="p-2 rounded-xl bg-white/10 text-sky-300" title="Voice"><i class="fa-solid fa-microphone"></i></button>
+                                <input id="ai-inp" type="text" onkeydown="if(event.key==='Enter') sendAI()" placeholder="Ask anything or type 'open browser'..." class="flex-1 bg-slate-900 border border-white/15 rounded-xl px-3 py-2">
+                                <button type="button" onclick="sendAI()" class="px-3.5 py-2 rounded-xl bg-fuchsia-600 text-white font-bold">Send</button>
+                            </div>
+                        </div>`;
+
+                case 'clock':
+                    return `
+                        <div class="p-4 h-full flex flex-col items-center justify-center text-center">
+                            <div class="text-xs uppercase tracking-widest text-sky-400 font-bold mb-1">Local Time &amp; Timer</div>
+                            <div id="clk-big" class="text-4xl font-extrabold my-1">09:13:00 PM</div>
+                            <div id="clk-sub" class="text-xs text-slate-300 mb-5">Thursday, 26 November 2026</div>
+                            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 w-full max-w-xs space-y-3">
+                                <div id="tmr-val" class="text-3xl font-mono font-bold text-amber-400">05:00</div>
+                                <div class="flex justify-center gap-1.5 text-xs">
+                                    <button type="button" onclick="setTmr(60)" class="px-2.5 py-1 rounded bg-white/10">1m</button>
+                                    <button type="button" onclick="setTmr(300)" class="px-2.5 py-1 rounded bg-white/10">5m</button>
+                                    <button type="button" onclick="setTmr(600)" class="px-2.5 py-1 rounded bg-white/10">10m</button>
+                                </div>
+                                <div class="flex justify-center gap-2 text-xs">
+                                    <button type="button" onclick="startTmr()" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold">Start</button>
+                                    <button type="button" onclick="stopTmr()" class="px-4 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold">Pause</button>
+                                    <button type="button" onclick="setTmr(300)" class="px-4 py-1.5 rounded-xl bg-white/10">Reset</button>
+                                </div>
+                            </div>
+                        </div>`;
+
+                case 'calendar':
+                    return `
+                        <div class="p-4 h-full flex flex-col text-xs">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 id="cal-title" class="text-base font-bold">November 2026</h3>
+                                <div class="flex gap-1">
+                                    <button type="button" onclick="calShift(-1)" class="px-2.5 py-1 rounded bg-white/10">&lt;</button>
+                                    <button type="button" onclick="calDate=new Date(); renderCal();" class="px-2.5 py-1 rounded bg-sky-500/25 text-sky-300 font-bold">Today</button>
+                                    <button type="button" onclick="calShift(1)" class="px-2.5 py-1 rounded bg-white/10">&gt;</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1 text-center font-bold text-slate-400 mb-1"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+                            <div id="cal-grid" class="grid grid-cols-7 gap-1 flex-1"></div>
+                        </div>`;
+
+                case 'settings':
+                    return `
+                        <div class="p-4 space-y-4 text-xs">
+                            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+                                <h3 class="font-bold text-sky-400 text-sm">Personal User ID &amp; Photo</h3>
+                                <div class="flex flex-col sm:flex-row items-center gap-4">
+                                    <div class="flex flex-col items-center">
+                                        <div id="set-av" class="w-16 h-16 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-xl font-bold text-white overflow-hidden border-2 border-sky-400">
+                                            ${osState.profile.avatar ? `<img src="${osState.profile.avatar}" class="w-full h-full object-cover">` : esc((osState.profile.name || 'PC').slice(0,2).toUpperCase())}
+                                        </div>
+                                        <label class="mt-1.5 px-2.5 py-1 rounded-lg bg-white/10 cursor-pointer text-[11px]">Upload Photo<input type="file" accept="image/*" onchange="uploadAvatar(event)" class="hidden"></label>
+                                    </div>
+                                    <div class="flex-1 w-full space-y-2">
+                                        <input id="set-name" type="text" value="${esc(osState.profile.name)}" placeholder="Your Name" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2">
+                                        <input id="set-bio" type="text" value="${esc(osState.profile.bio)}" placeholder="Personal ID Tagline" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2">
+                                        <button type="button" onclick="saveProfile()" class="px-4 py-1.5 rounded-xl bg-sky-500 text-white font-bold">Save ID</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+                                <h3 class="font-bold text-purple-300 text-sm">Wallpapers</h3>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    ${[['wp-bloom','Win11 Bloom'],['wp-aurora','Aurora'],['wp-emerald','Emerald'],['wp-midnight','Midnight']].map(([k,n]) => `
+                                        <button type="button" onclick="setWallpaper('${k}')" class="p-2 rounded-xl border ${osState.profile.wallpaper===k?'border-sky-400':'border-white/10'} flex flex-col items-center gap-1">
+                                            <div class="w-full h-10 rounded-lg ${k}"></div><span>${n}</span>
+                                        </button>`).join('')}
+                                </div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                                <h3 class="font-bold text-emerald-300 text-sm">Add Custom Website Shortcut</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <input id="cust-name" type="text" placeholder="Site Name (e.g. YouTube)" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2">
+                                    <input id="cust-url" type="text" placeholder="https://www.youtube.com" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2">
+                                    <button type="button" onclick="addCustomSite()" class="rounded-xl bg-emerald-500 text-slate-950 font-bold py-2">Add Shortcut</button>
+                                </div>
+                            </div>
+                        </div>`;
+
+                case 'notepad':
+                    return `<textarea oninput="osState.notes=this.value; saveState();" class="w-full h-full bg-transparent p-4 text-sm focus:outline-none resize-none">${esc(osState.notes)}</textarea>`;
+
+                case 'calc':
+                    return `
+                        <div class="p-3 h-full flex flex-col">
+                            <input id="calc-in" readonly value="0" class="w-full bg-slate-950 text-right text-2xl font-bold p-3 rounded-xl mb-2.5 border border-white/10">
+                            <div class="grid grid-cols-4 gap-1.5 flex-1">
+                                ${['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'].map(b => `
+                                    <button type="button" onclick="calcKey('${b}')" class="rounded-xl font-bold text-sm ${b==='='?'bg-sky-500 text-white':'bg-white/10 hover:bg-white/15'}">${b}</button>`).join('')}
+                            </div>
+                        </div>`;
+
+                case 'snake':
+                    return `
+                        <div class="p-3 h-full flex flex-col items-center justify-center bg-slate-950">
+                            <div class="flex justify-between w-full max-w-[280px] mb-2 text-xs font-bold text-lime-400"><span>SCORE: <span id="snk-sc">0</span></span><button type="button" onclick="startSnake()" class="px-2 py-0.5 rounded bg-lime-500 text-slate-950">Restart</button></div>
+                            <canvas id="snk-cv" width="280" height="280" class="border border-lime-500/40 rounded-xl bg-slate-900"></canvas>
+                            <div class="grid grid-cols-3 gap-1 mt-2.5 w-36">
+                                <div></div><button type="button" onclick="setSnkDir(0,-1)" class="p-2 bg-white/10 rounded-lg"><i class="fa-solid fa-arrow-up"></i></button><div></div>
+                                <button type="button" onclick="setSnkDir(-1,0)" class="p-2 bg-white/10 rounded-lg"><i class="fa-solid fa-arrow-left"></i></button>
+                                <button type="button" onclick="setSnkDir(0,1)" class="p-2 bg-white/10 rounded-lg"><i class="fa-solid fa-arrow-down"></i></button>
+                                <button type="button" onclick="setSnkDir(1,0)" class="p-2 bg-white/10 rounded-lg"><i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                        </div>`;
+            }
+        }
+
+        function initApp(id) {
+            if (id === 'browser') renderBrTabs();
+            if (id === 'files') renderFM();
+            if (id === 'camera') startCam();
+            if (id === 'gallery') renderGallery();
+            if (id === 'ai') renderAI();
+            if (id === 'calendar') renderCal();
+            if (id === 'snake') startSnake();
+        }
+
+        /* ==========================================================================
+           6. BROWSER (REAL TABS + IN-OS VIDEO/YOUTUBE + WEB VIEWER)
+           ========================================================================== */
+        let brTabs = [{ id: 't1', title: 'YouTube Video', url: 'https://www.youtube.com' }];
+        let brActive = 't1';
+        let brHist = ['https://www.youtube.com'];
+
+        function renderBrTabs() {
+            const bar = document.getElementById('br-tabs');
+            if (!bar) return;
+            bar.innerHTML = brTabs.map(t => `
+                <div onclick="brSwitchTab('${t.id}')" class="px-2.5 py-1 rounded-t-lg cursor-pointer flex items-center gap-1.5 ${t.id===brActive?'bg-slate-800 text-sky-300 font-bold':'text-slate-400'}">
+                    <span class="truncate max-w-[95px]">${esc(t.title)}</span>
+                    ${brTabs.length>1?`<button type="button" onclick="event.stopPropagation(); brCloseTab('${t.id}')" class="text-[10px] hover:text-rose-400">✕</button>`:''}
+                </div>`).join('');
+        }
+        function brSwitchTab(id) {
+            const t = brTabs.find(x => x.id === id);
+            if (!t) return;
+            brActive = id; renderBrTabs();
+            const inp = document.getElementById('br-url');
+            if (inp) inp.value = t.url;
+        }
+        function brAddTab(url, title) {
+            const id = 't' + Date.now();
+            brTabs.push({ id, title, url });
+            brSwitchTab(id);
+        }
+        function brCloseTab(id) {
+            brTabs = brTabs.filter(x => x.id !== id);
+            if (brActive === id) brSwitchTab(brTabs[0].id); else renderBrTabs();
+        }
+        function normUrl(raw) {
+            const v = (raw || '').trim();
+            if (!v) return 'https://www.youtube.com';
+            if (!v.includes('.') || v.includes(' ')) return 'https://www.google.com/search?q=' + encodeURIComponent(v);
+            return /^https?:\/\//i.test(v) ? v : 'https://' + v;
+        }
+        function brSwitchView(mode) {
+            const vp = document.getElementById('br-video-pane'), wp = document.getElementById('br-web-pane');
+            if (!vp || !wp) return;
+            vp.classList.toggle('hidden', mode !== 'video');
+            wp.classList.toggle('hidden', mode === 'video');
+        }
+        function brPlayStream(url) {
+            brSwitchView('video');
+            const v = document.getElementById('br-html-video'), y = document.getElementById('br-yt-box');
+            if (y) y.classList.add('hidden');
+            if (v) { v.classList.remove('hidden'); v.src = url; v.play().catch(()=>{}); }
+        }
+        function brPlayLocalFile(e) {
+            const f = e.target.files?.[0];
+            if (f) brPlayStream(URL.createObjectURL(f));
+        }
+        function brGo(noPush) {
+            const inp = document.getElementById('br-url');
+            if (!inp) return;
+            const u = normUrl(inp.value);
+            if (noPush !== true) brHist.push(u);
+            const cur = brTabs.find(x => x.id === brActive);
+            if (cur) { cur.url = u; try { cur.title = new URL(u).hostname.replace('www.',''); } catch(e){} renderBrTabs(); }
+
+            // Check YouTube video ID for inline playback
+            let ytId = '';
+            try {
+                const parsed = new URL(u);
+                if (parsed.hostname.includes('youtu.be')) ytId = parsed.pathname.slice(1);
+                else if (parsed.hostname.includes('youtube.com')) ytId = parsed.searchParams.get('v') || '';
+            } catch (e) {}
+
+            if (ytId && !window.AndroidBridge) {
+                brSwitchView('video');
+                const v = document.getElementById('br-html-video'), yb = document.getElementById('br-yt-box'), yf = document.getElementById('br-yt-iframe');
+                if (v) { v.pause(); v.classList.add('hidden'); }
+                if (yb && yf) { yb.classList.remove('hidden'); yf.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1`; }
+                return;
+            }
+            if (/\.(mp4|webm|ogg)$/i.test(u)) { brPlayStream(u); return; }
+
+            // Sites like Google & YouTube block iframes -> open cleanly in Real Browser Tab
+            if (window.AndroidBridge || /(^|\.)(youtube|google|poki|instagram|facebook|twitter|x)\.com/i.test(new URL(u).hostname)) {
+                openReal(u);
+                showToast('Opened in Real Browser Tab ↗');
+            } else {
+                brLoadWeb(u);
+            }
+        }
+        function brLoadWeb(u) {
+            if (window.AndroidBridge) { openReal(u); return; }
+            brSwitchView('web');
+            const f = document.getElementById('br-iframe'), inp = document.getElementById('br-url');
+            if (inp) inp.value = u;
+            if (f) f.src = u;
+        }
+        function openReal(u) {
+            if (window.AndroidBridge) { AndroidBridge.openBrowser(u); return; }
+            let w = null;
+            try { w = window.open(u, '_blank'); } catch (e) {}
+            if (!w) {
+                const a = document.createElement('a');
+                a.href = u; a.target = '_blank'; a.rel = 'noopener';
+                document.body.appendChild(a); a.click(); a.remove();
+            }
+            try { navigator.clipboard && navigator.clipboard.writeText(u); } catch (e) {}
+            showToast('Link khul raha hai (copy bhi ho gaya)');
+        }
+        function openHere(u) { location.href = u; }
+        function brOpenExternal(u) {
+            const inp = document.getElementById('br-url');
+            if (inp) inp.value = u;
+            openReal(u);
+            showToast('Opened in Real Browser Tab ↗');
+        }
+        function brOpenRealTab() {
+            const u = normUrl(document.getElementById('br-url')?.value || 'https://www.youtube.com');
+            openReal(u);
+            showToast('Launched in Real Browser Tab ↗');
+        }
+        function brBack() { if (brHist.length > 1) { brHist.pop(); const prev = brHist[brHist.length-1]; document.getElementById('br-url').value = prev; brGo(true); } }
+        function brRefresh() { const f = document.getElementById('br-iframe'); if (f) f.src = f.src; showToast('Refreshed'); }
+
+        /* ==========================================================================
+           7. THIS PC FILE EXPLORER (EXTRACT, DOWNLOAD, COPY/PASTE, SEARCH)
+           ========================================================================== */
+        let fmFiles = [
+            { id: 'f1', name: 'ReadMe.txt', kind: 'file', data: 'Smart AI Computer OS File Manager.\nSupports Extract (.zip), Download, Copy, Paste, and Delete.' },
+            { id: 'f2', name: 'App_Pack.zip', kind: 'zip', data: JSON.stringify([{ name: 'notes_extracted.txt', data: 'Extracted file content!' }, { name: 'system.json', data: '{"status":"ok"}' }]) }
+        ];
+        let fmClip = null;
+
+        function fmNav(sec) {
+            const c = document.getElementById('fm-crumb');
+            if (c) c.innerHTML = `<i class="fa-solid fa-desktop mr-1.5"></i>This PC &gt; ${esc(sec)}`;
+            renderFM();
+        }
+        function renderFM() {
+            const box = document.getElementById('fm-list');
+            if (!box) return;
+            const q = (document.getElementById('fm-q')?.value || '').toLowerCase();
+            box.innerHTML = fmFiles.filter(f => f.name.toLowerCase().includes(q)).map(f => `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-white/5 hover:bg-white/10">
+                    <button type="button" onclick="fmPrev('${f.id}')" class="flex items-center gap-2 font-medium truncate flex-1 text-left">
+                        <i class="${f.kind==='zip'?'fa-regular fa-file-zipper text-purple-400':'fa-regular fa-file-lines text-sky-400'}"></i>
+                        <span class="truncate">${esc(f.name)}</span>
+                    </button>
+                    <div class="flex gap-1 shrink-0">
+                        ${f.kind==='zip'?`<button type="button" onclick="fmExtract('${f.id}')" class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 font-bold text-[10px]">Extract</button>`:''}
+                        <button type="button" onclick="fmDownload('${f.id}')" class="px-2 py-0.5 rounded bg-sky-500/25 text-sky-200 font-bold text-[10px]">Download</button>
+                        <button type="button" onclick="fmClip={...fmFiles.find(x=>x.id==='${f.id}')}; renderFM(); showToast('Copied');" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">Copy</button>
+                        <button type="button" onclick="fmFiles=fmFiles.filter(x=>x.id!=='${f.id}'); renderFM();" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">Del</button>
+                    </div>
+                </div>`).join('') + (fmClip ? `<button type="button" onclick="fmFiles.unshift({...fmClip, id:'f'+Date.now(), name:'Copy_'+fmClip.name}); renderFM();" class="px-3 py-1 rounded-lg bg-emerald-500/25 text-emerald-200 font-bold text-[11px]">Paste "${esc(fmClip.name)}"</button>` : '');
+        }
+        function fmNewNote() { fmFiles.unshift({ id: 'f'+Date.now(), name: `Note_${fmFiles.length+1}.txt`, kind: 'file', data: 'New document created in This PC.' }); renderFM(); }
+        function fmNewZip() { fmFiles.unshift({ id: 'z'+Date.now(), name: `Bundle_${fmFiles.length+1}.zip`, kind: 'zip', data: JSON.stringify([{ name: 'unpacked_file.txt', data: 'Successfully extracted!' }]) }); renderFM(); }
+        function fmPrev(id) {
+            const f = fmFiles.find(x => x.id === id), p = document.getElementById('fm-preview');
+            if (f && p) p.innerHTML = `<div class="font-bold text-sky-300 mb-1">${esc(f.name)}</div><pre class="whitespace-pre-wrap">${esc(f.data)}</pre>`;
+        }
+        function fmExtract(id) {
+            const z = fmFiles.find(x => x.id === id);
+            if (!z) return;
+            try {
+                const items = JSON.parse(z.data);
+                items.forEach((it, i) => fmFiles.unshift({ id: 'ex'+Date.now()+i, name: it.name, kind: 'file', data: it.data }));
+                renderFM(); showToast(`Extracted ${items.length} file(s)`);
+            } catch (e) { showToast('Extracted'); }
+        }
+        function fmDownload(id) {
+            const f = fmFiles.find(x => x.id === id);
+            if (!f) return;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([f.data], { type: 'text/plain' }));
+            a.download = f.name; a.click();
+            showToast(`Downloading ${f.name}`);
+        }
+
+        /* ==========================================================================
+           8. CAMERA (AUTO SIM-CAM FALLBACK — ZERO BLACK SCREEN) & GALLERY EDITOR
+           ========================================================================== */
+        let camStream = null, simLoop = null, simActive = false, camFacing = 'environment', recObj = null, recChunks = [], isRec = false;
+
+        async function startCam() {
+            stopCam();
+            const vid = document.getElementById('cam-video'), sim = document.getElementById('cam-sim-canvas'), badge = document.getElementById('cam-badge');
+            if (!vid) return;
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { enableSimCam(); return; }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: false });
+                if (!document.body.contains(vid)) { stream.getTracks().forEach(t => t.stop()); return; }
+                camStream = stream;
+                if (sim) sim.classList.add('hidden');
+                vid.classList.remove('hidden');
+                vid.srcObject = camStream;
+                await vid.play();
+                if (badge) badge.textContent = 'Live Camera Active';
+            } catch (e) {
+                enableSimCam();
+            }
+        }
+        function stopCam() {
+            if (isRec && recObj && recObj.state !== 'inactive') { try { recObj.stop(); } catch (e) {} }
+            if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+            if (simLoop) { clearInterval(simLoop); simLoop = null; }
+            simActive = false;
+        }
+        function enableSimCam() {
+            stopCam();
+            const vid = document.getElementById('cam-video'), sim = document.getElementById('cam-sim-canvas'), badge = document.getElementById('cam-badge');
+            if (!sim) return;
+            if (vid) vid.classList.add('hidden');
+            sim.classList.remove('hidden');
+            simActive = true;
+            if (badge) badge.textContent = 'Live camera nahi mila: shutter dabao, Phone Camera khulega';
+            const ctx = sim.getContext('2d');
+            let t = 0;
+            const draw = () => {
+                t++;
+                const g = ctx.createLinearGradient(0, 0, sim.width, sim.height);
+                g.addColorStop(0, '#0f172a'); g.addColorStop(0.5, '#1d4ed8'); g.addColorStop(1, '#0284c7');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, sim.width, sim.height);
+                ctx.fillStyle = 'rgba(255,255,255,0.18)';
+                ctx.beginPath(); ctx.arc(320 + Math.sin(t * 0.06) * 90, 220 + Math.cos(t * 0.05) * 45, 55, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Inter, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('SMART AI OS CAMERA', 320, 225);
+                ctx.font = '14px Inter, sans-serif'; ctx.fillText(new Date().toLocaleTimeString(), 320, 252);
+            };
+            draw();
+            simLoop = setInterval(draw, 80);
+        }
+        function flipCam() { if (simActive) { showToast('Sim Cam Active'); return; } camFacing = camFacing === 'environment' ? 'user' : 'environment'; startCam(); }
+        function takePhoto() {
+            const vid = document.getElementById('cam-video'), sim = document.getElementById('cam-sim-canvas');
+            const c = document.createElement('canvas');
+            if (camStream && vid && vid.videoWidth > 0) {
+                c.width = vid.videoWidth; c.height = vid.videoHeight;
+                c.getContext('2d').drawImage(vid, 0, 0);
+            } else { const nat = document.getElementById('cam-native'); if (nat) nat.click(); else enableSimCam(); return; }
+            osState.photos.unshift({ id: Date.now(), src: c.toDataURL('image/jpeg', 0.85), time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+            osState.photos = osState.photos.slice(0, 18);
+            saveState(); showToast('Photo saved to Gallery!');
+            if (document.getElementById('gal-grid')) renderGallery();
+        }
+        function toggleRecVideo() {
+            const btn = document.getElementById('rec-btn'), sim = document.getElementById('cam-sim-canvas');
+            if (isRec && recObj) { recObj.stop(); isRec = false; if (btn) btn.textContent = 'Rec Video'; return; }
+            const stream = camStream || (sim && sim.captureStream ? sim.captureStream(15) : null);
+            if (!stream || typeof MediaRecorder === 'undefined') { showToast('Use + Upload in Videos tab'); return; }
+            recChunks = [];
+            recObj = new MediaRecorder(stream);
+            recObj.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+            recObj.onstop = () => {
+                isRec = false; const rb = document.getElementById('rec-btn'); if (rb) rb.textContent = 'Rec Video';
+                const r = new FileReader();
+                r.onload = ev => {
+                    osState.videos.unshift({ id: Date.now(), src: ev.target.result, time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+                    osState.videos = osState.videos.slice(0, 6);
+                    saveState(); showToast('Video saved!');
+                    if (document.getElementById('gal-grid')) renderGallery();
+                };
+                r.readAsDataURL(new Blob(recChunks, { type: 'video/webm' }));
+            };
+            recObj.start(); isRec = true; if (btn) btn.textContent = 'Stop Rec'; showToast('Recording...');
+        }
+
+        let galTab = 'photos', edId = null, edFilter = 'none';
+        function switchGalTab(t) {
+            galTab = t;
+            const bp = document.getElementById('gal-btn-p'), bv = document.getElementById('gal-btn-v');
+            if (bp) bp.className = t==='photos' ? 'px-3 py-1 rounded-lg bg-sky-500 text-white font-bold' : 'px-3 py-1 rounded-lg text-slate-300 font-semibold';
+            if (bv) bv.className = t==='videos' ? 'px-3 py-1 rounded-lg bg-purple-500 text-white font-bold' : 'px-3 py-1 rounded-lg text-slate-300 font-semibold';
+            closeEd(); renderGallery();
+        }
+        function uploadMedia(e) {
+            const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+            const isVid = f.type.startsWith('video/');
+            if (isVid && f.size > 6 * 1024 * 1024) { showToast('Video 6MB se chhota rakhein'); return; }
+            const done = (src) => {
+                const item = { id: Date.now(), src, time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) };
+                if (isVid) { osState.videos.unshift(item); galTab = 'videos'; } else { osState.photos.unshift(item); galTab = 'photos'; }
+                saveState(); renderGallery(); showToast(isVid ? 'Video saved!' : 'Photo Gallery me save ho gayi!');
+            };
+            if (isVid) { const r = new FileReader(); r.onload = ev => done(ev.target.result); r.readAsDataURL(f); return; }
+            const url = URL.createObjectURL(f), img = new Image();
+            img.onload = () => {
+                const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+                const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url); done(c.toDataURL('image/jpeg', 0.8));
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); showToast('Photo load nahi hui'); };
+            img.src = url;
+        }
+        function renderGallery() {
+            const g = document.getElementById('gal-grid'), bp = document.getElementById('gal-btn-p'), bv = document.getElementById('gal-btn-v');
+            if (!g) return;
+            if (bp) bp.textContent = `Photos (${osState.photos.length})`;
+            if (bv) bv.textContent = `Videos (${osState.videos.length})`;
+            if (bp) bp.className = galTab==='photos' ? 'px-3 py-1 rounded-lg bg-sky-500 text-white font-bold' : 'px-3 py-1 rounded-lg text-slate-300 font-semibold';
+            if (bv) bv.className = galTab==='videos' ? 'px-3 py-1 rounded-lg bg-purple-500 text-white font-bold' : 'px-3 py-1 rounded-lg text-slate-300 font-semibold';
+            if (galTab === 'videos') {
+                g.innerHTML = osState.videos.length ? osState.videos.map(v => `
+                    <div class="rounded-xl overflow-hidden bg-slate-900 border border-white/10">
+                        <video src="${v.src}" controls class="w-full aspect-video bg-black"></video>
+                        <div class="p-2 flex justify-between items-center text-[11px]"><span>${esc(v.time)}</span><button type="button" onclick="osState.videos=osState.videos.filter(x=>x.id!==${v.id}); saveState(); renderGallery();" class="text-rose-400"><i class="fa-solid fa-trash"></i></button></div>
+                    </div>`).join('') : '<div class="col-span-full text-center py-8 text-slate-400">No videos yet.</div>';
+                return;
+            }
+            g.innerHTML = osState.photos.length ? osState.photos.map(p => `
+                <div class="relative rounded-xl overflow-hidden bg-slate-900 border border-white/10 aspect-square">
+                    <img src="${p.src}" onclick="openEd(${p.id})" class="w-full h-full object-cover cursor-pointer">
+                    <div class="absolute inset-x-0 bottom-0 bg-black/75 p-1.5 flex justify-between items-center text-[11px]">
+                        <span>${esc(p.time)}</span>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="openEd(${p.id})" class="text-amber-300"><i class="fa-solid fa-sliders"></i></button>
+                            <button type="button" onclick="osState.photos=osState.photos.filter(x=>x.id!==${p.id}); saveState(); renderGallery();" class="text-rose-400"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`).join('') : '<div class="col-span-full text-center py-8 text-slate-400">No photos yet. Open Camera to click!</div>';
+        }
+        function openEd(id) {
+            const p = osState.photos.find(x => x.id === id); if (!p) return;
+            edId = id; edFilter = 'none';
+            document.getElementById('photo-ed')?.classList.remove('hidden');
+            const img = document.getElementById('ed-img'); if (img) { img.src = p.src; img.style.transform = 'scale(1)'; img.style.filter = 'none'; }
+            const zr = document.getElementById('ed-zoom'); if (zr) zr.value = 100;
+        }
+        function closeEd() { edId = null; document.getElementById('photo-ed')?.classList.add('hidden'); }
+        function setEdFilter(f) { edFilter = f; updateEd(); }
+        function updateEd() {
+            const img = document.getElementById('ed-img'), z = (document.getElementById('ed-zoom')?.value || 100) / 100;
+            if (img) { img.style.transform = `scale(${z})`; img.style.filter = edFilter; }
+        }
+        function saveEdPhoto() {
+            const p = osState.photos.find(x => x.id === edId); if (!p) return;
+            const i = new Image();
+            i.onload = () => {
+                const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+                const ctx = c.getContext('2d'), z = (document.getElementById('ed-zoom')?.value || 100) / 100;
+                ctx.filter = edFilter; ctx.translate(c.width/2, c.height/2); ctx.scale(z, z);
+                ctx.drawImage(i, -c.width/2, -c.height/2);
+                osState.photos.unshift({ id: Date.now(), src: c.toDataURL('image/jpeg', 0.85), time: 'Edited' });
+                saveState(); renderGallery(); closeEd(); showToast('Edited photo saved!');
+            };
+            i.src = p.src;
+        }
+
+        /* ==========================================================================
+           9. AI ASSISTANT, CLOCK/TIMER, CALENDAR, SETTINGS, CALC & SNAKE
+           ========================================================================== */
+        function renderAI() {
+            const log = document.getElementById('ai-log'); if (!log) return;
+            log.innerHTML = osState.aiHistory.length ? osState.aiHistory.map(m => `
+                <div class="p-2.5 rounded-xl ${m.r==='u'?'bg-sky-500/20 ml-6':'bg-white/10 mr-6'}">${esc(m.t)}</div>`).join('')
+                : '<div class="p-2.5 rounded-xl bg-white/5 text-slate-300">Namaste! Say "open browser", "open camera", or ask anything in Hindi/English.</div>';
+            log.scrollTop = log.scrollHeight;
+        }
+        function sendAI() {
+            const inp = document.getElementById('ai-inp'); if (!inp || !inp.value.trim()) return;
+            const txt = inp.value.trim(); inp.value = '';
+            osState.aiHistory.push({ r: 'u', t: txt });
+            const low = txt.toLowerCase();
+            const aliases = { browser: 'browser chrome internet youtube', files: 'files file pc folder', camera: 'camera photo', gallery: 'gallery photos videos', settings: 'settings setting', ai: 'assistant', clock: 'clock timer', calendar: 'calendar', notepad: 'notepad notes', calc: 'calc calculator', snake: 'snake game' };
+            const wantsOpen = /\b(open|kholo|khol|start|chalu|launch)\b|खोल/.test(low);
+            const words = low.split(/[^a-z0-9]+/);
+            const found = wantsOpen ? allApps().find(a => low.includes(a.name.toLowerCase()) || (aliases[a.id] || '').split(' ').some(k => words.includes(k))) : null;
+            if (found) {
+                openApp(found.id);
+                osState.aiHistory.push({ r: 'a', t: `Opening ${found.name} for you.` });
+            } else {
+                const hi = /[\u0900-\u097F]/.test(txt) || /kya|kaise|namaste/.test(low);
+                osState.aiHistory.push({ r: 'a', t: hi ? `Aapka message mila: "${txt}". App kholne ke liye "open browser" ya "open camera" likhein.` : `Got it: "${txt}". Try "open browser" or "open files".` });
+            }
+            osState.aiHistory = osState.aiHistory.slice(-24);
+            saveState(); renderAI();
+        }
+        function voiceAI() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) { showToast('Voice input not supported'); return; }
+            const r = new SR(); r.lang = 'hi-IN'; r.onerror = () => showToast('Voice error');
+            r.onresult = e => { const inp = document.getElementById('ai-inp'); if (inp) { inp.value = e.results[0][0].transcript; sendAI(); } };
+            r.start();
+        }
+
+        let tmrSec = 300, tmrInt = null;
+        function setTmr(s) { stopTmr(); tmrSec = s; updTmr(); }
+        function updTmr() { const el = document.getElementById('tmr-val'); if (el) el.textContent = `${String(Math.floor(tmrSec/60)).padStart(2,'0')}:${String(tmrSec%60).padStart(2,'0')}`; }
+        function startTmr() { if (!tmrInt) tmrInt = setInterval(() => { if (tmrSec>0){ tmrSec--; updTmr(); } else { stopTmr(); showToast('Timer Done!'); } }, 1000); }
+        function stopTmr() { clearInterval(tmrInt); tmrInt = null; }
+
+        let calDate = new Date();
+        function calShift(d) { calDate.setDate(1); calDate.setMonth(calDate.getMonth() + d); renderCal(); }
+        function renderCal() {
+            const g = document.getElementById('cal-grid'), t = document.getElementById('cal-title'); if (!g) return;
+            const now = new Date(), y = calDate.getFullYear(), m = calDate.getMonth();
+            if (t) t.textContent = calDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+            let h = '<div></div>'.repeat(first);
+            for (let d = 1; d <= days; d++) {
+                const isToday = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
+                h += `<div class="rounded-xl flex items-center justify-center font-bold ${isToday?'bg-sky-500 text-white':'bg-white/5'}">${d}</div>`;
+            }
+            g.innerHTML = h;
+        }
+
+        function uploadAvatar(e) {
+            const f = e.target.files?.[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => { osState.profile.avatar = ev.target.result; saveState(); applyThemeAndProfile(); const av = document.getElementById('set-av'); if (av) av.innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover">`; showToast('Photo updated'); };
+            r.readAsDataURL(f);
+        }
+        function saveProfile() {
+            osState.profile.name = document.getElementById('set-name')?.value.trim() || 'Personal OS User';
+            osState.profile.bio = document.getElementById('set-bio')?.value.trim() || 'Smart AI Computer ID';
+            saveState(); applyThemeAndProfile(); showToast('Profile saved');
+        }
+        function setWallpaper(wp) { osState.profile.wallpaper = wp; saveState(); applyThemeAndProfile(); showToast('Wallpaper updated'); }
+        function addCustomSite() {
+            const n = document.getElementById('cust-name')?.value.trim(), u = normUrl(document.getElementById('cust-url')?.value || '');
+            if (!n) { showToast('Enter site name'); return; }
+            osState.customApps.push({ id: 'c'+Date.now(), name: n, url: u, icon: 'fa-solid fa-globe', color: 'from-sky-400 to-indigo-600', pinned: false, onDesktop: true });
+            saveState(); renderDesktopAndMenus(); showToast(`${n} added`);
+        }
+
+        function toggleQuickTile(k) {
+            if (k === 'wifi') { const el = document.getElementById('cc-wifi-txt'); if (el) el.textContent = el.textContent === 'Connected' ? 'Off' : 'Connected'; }
+            if (k === 'internet') { const el = document.getElementById('cc-net-txt'); if (el) el.textContent = navigator.onLine ? 'Online' : 'Offline'; }
+            if (k === 'bt') { const el = document.getElementById('cc-bt-txt'); if (el) el.textContent = el.textContent === 'Ready' ? 'Active' : 'Ready'; }
+            showToast('Quick setting toggled');
+        }
+        function triggerNearbyShare() { if (navigator.share) navigator.share({ title: 'Smart AI Computer OS' }).catch(()=>{}); else { toggleControlCenter(false); openApp('files'); } }
+        function toggleTheme() { osState.profile.light = !osState.profile.light; saveState(); applyThemeAndProfile(); }
+        function toggleA11y() { osState.profile.a11y = !osState.profile.a11y; saveState(); applyThemeAndProfile(); }
+
+        function applyThemeAndProfile() {
+            document.body.className = `${osState.profile.wallpaper || 'wp-bloom'} text-slate-100 relative overflow-hidden ${osState.profile.light ? 'light-theme' : ''} ${osState.profile.a11y ? 'a11y-large' : ''}`;
+            const tt = document.getElementById('cc-theme-txt'), at = document.getElementById('cc-a11y-txt');
+            if (tt) tt.textContent = osState.profile.light ? 'Light' : 'Dark';
+            if (at) at.textContent = osState.profile.a11y ? 'On' : 'Off';
+            const un = document.getElementById('start-uname'), ub = document.getElementById('start-ubio'), av = document.getElementById('start-avatar');
+            if (un) un.textContent = osState.profile.name;
+            if (ub) ub.textContent = osState.profile.bio;
+            if (av) av.innerHTML = osState.profile.avatar ? `<img src="${osState.profile.avatar}" class="w-full h-full object-cover">` : esc((osState.profile.name||'PC').slice(0,2).toUpperCase());
+        }
+
+        let calcExp = '';
+        function calcKey(k) {
+            const el = document.getElementById('calc-in'); if (!el) return;
+            if (k === 'C') { calcExp = ''; el.value = '0'; }
+            else if (k === '=') { try { const v = Number(Function('"use strict";return (' + (calcExp.replace(/[^0-9+\-*/.]/g,'') || '0') + ')')()); if (!isFinite(v)) throw 0; calcExp = String(Math.round(v * 1e10) / 1e10); el.value = calcExp; } catch(e){ el.value = 'Error'; calcExp = ''; } }
+            else { calcExp += k; el.value = calcExp; }
+        }
+
+        let snakeTimer = null, snkDir = { x: 1, y: 0 }, snkLast = { x: 1, y: 0 };
+        function setSnkDir(x, y) { if (x === -snkLast.x && y === -snkLast.y) return; snkDir = { x, y }; }
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('snk-cv') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+            const m = { ArrowUp: [0,-1], w: [0,-1], ArrowDown: [0,1], s: [0,1], ArrowLeft: [-1,0], a: [-1,0], ArrowRight: [1,0], d: [1,0] }[e.key];
+            if (m) { e.preventDefault(); setSnkDir(m[0], m[1]); }
+        });
+        function startSnake() {
+            clearInterval(snakeTimer);
+            const cv = document.getElementById('snk-cv'), sc = document.getElementById('snk-sc'); if (!cv) return;
+            const ctx = cv.getContext('2d'), g = 14, n = 20;
+            let s = [{x:10,y:10},{x:9,y:10}], f = {x:15,y:10}, pts = 0; snkDir = {x:1,y:0}; snkLast = {x:1,y:0};
+            if (sc) sc.textContent = '0';
+            snakeTimer = setInterval(() => {
+                if (!document.getElementById('snk-cv')) { clearInterval(snakeTimer); return; }
+                if (openWindows.snake?.min) return;
+                snkLast = { ...snkDir };
+                const h = { x: (s[0].x + snkDir.x + n) % n, y: (s[0].y + snkDir.y + n) % n };
+                if (s.some(p => p.x === h.x && p.y === h.y)) { showToast('Game Over! Score: ' + pts); startSnake(); return; }
+                s.unshift(h);
+                if (h.x === f.x && h.y === f.y) { pts += 10; if (sc) sc.textContent = pts; do { f = { x: Math.floor(Math.random()*n), y: Math.floor(Math.random()*n) }; } while (s.some(p => p.x === f.x && p.y === f.y)); }
+                else s.pop();
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 280, 280);
+                ctx.fillStyle = '#f43f5e'; ctx.fillRect(f.x*g+1, f.y*g+1, g-2, g-2);
+                s.forEach((p, i) => { ctx.fillStyle = i ? '#4ade80' : '#a3e635'; ctx.fillRect(p.x*g+1, p.y*g+1, g-2, g-2); });
+            }, 135);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
+            else document.exitFullscreen?.().catch(()=>{});
+        }
+
+        function tickClock() {
+            const d = new Date();
+            const tShort = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const tFull = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const day = d.toLocaleDateString('en-US', { weekday: 'long' });
+            const dateLong = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+            const dateShort = `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+            set('tb-time', tShort); set('tb-date', dateShort);
+            set('w-day', day); set('w-time', tFull); set('w-date', dateLong);
+            set('clk-big', tFull); set('clk-sub', `${day}, ${dateLong}`);
+        }
+
+        // Boot OS Cleanly
+        applyThemeAndProfile();
+        renderDesktopAndMenus();
+        tickClock();
+        setInterval(tickClock, 1000);
+        if (navigator.getBattery) {
+            navigator.getBattery().then(b => {
+                const u = () => { const p = Math.round(b.level*100)+'%'; document.getElementById('tray-bat').textContent = p; document.getElementById('cc-bat').textContent = p; };
+                u(); b.addEventListener('levelchange', u);
+            }).catch(()=>{});
+        }
+    </script>
+</body>
+</html>
